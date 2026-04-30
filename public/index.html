@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fortnite Account Value Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Burbank+Big+Condensed:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --fn-blue: #00d4ff;
+      --fn-yellow: #f5c518;
+      --fn-purple: #6c2dc7;
+      --fn-dark: #0a0e1a;
+      --fn-card: #111827;
+      --fn-border: #1e2d4a;
+      --fn-green: #1ed760;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--fn-dark);
+      color: #fff;
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(108, 45, 199, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(0, 212, 255, 0.1) 0%, transparent 50%);
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px 20px;
+      border-bottom: 2px solid var(--fn-border);
+    }
+
+    header h1 {
+      font-family: 'Burbank Big Condensed', 'Arial Black', sans-serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--fn-blue), var(--fn-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      text-shadow: none;
+    }
+
+    header p {
+      color: #8899bb;
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    /* ─── AUTH SECTION ─── */
+    #auth-section {
+      text-align: center;
+      margin: 40px auto;
+      max-width: 500px;
+    }
+
+    .fn-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--fn-blue), var(--fn-purple));
+      color: #fff;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: 'Lato', sans-serif;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: opacity 0.2s, transform 0.1s;
+      text-decoration: none;
+    }
+
+    .fn-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .fn-btn:active { transform: translateY(0); }
+    .fn-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .fn-btn.secondary {
+      background: transparent;
+      border: 2px solid var(--fn-blue);
+      color: var(--fn-blue);
+    }
+
+    .code-box {
+      background: var(--fn-card);
+      border: 2px solid var(--fn-border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .code-box .user-code {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: var(--fn-yellow);
+      font-family: monospace;
+      margin: 12px 0;
+    }
+
+    .code-box p { color: #8899bb; font-size: 0.9rem; margin: 4px 0; }
+
+    .step-label {
+      display: inline-block;
+      background: var(--fn-purple);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .instructions {
+      text-align: left;
+      margin: 16px 0;
+    }
+
+    .instructions li {
+      list-style: none;
+      padding: 8px 0;
+      color: #ccd6f6;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--fn-border);
+    }
+
+    .instructions li:last-child { border: none; }
+
+    /* ─── LOADING SPINNER ─── */
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid rgba(0,212,255,0.2);
+      border-top-color: var(--fn-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-msg {
+      color: #8899bb;
+      font-size: 0.9rem;
+      margin: 10px 0;
+    }
+
+    /* ─── SUMMARY BAR ─── */
+    #summary {
+      display: none;
+      background: var(--fn-card);
+      border: 2px solid var(--fn-border);
+      border-radius: 12px;
+      padding: 24px 30px;
+      margin-bottom: 30px;
+      display: none;
+      gap: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #summary.visible { display: flex; }
+
+    .summary-stat {
+      text-align: center;
+    }
+
+    .summary-stat .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8899bb;
+    }
+
+    .summary-stat .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--fn-yellow);
+      font-family: 'Burbank Big Condensed', 'Arial Black', sans-serif;
+    }
+
+    .summary-stat .sub {
+      font-size: 0.85rem;
+      color: #aab;
+    }
+
+    /* ─── LOCKER GRID ─── */
+    #locker-section { display: none; }
+    #locker-section.visible { display: block; }
+
+    .section-title {
+      font-family: 'Burbank Big Condensed', 'Arial Black', sans-serif;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      color: var(--fn-blue);
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--fn-border);
+      background: transparent;
+      color: #8899bb;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--fn-blue);
+      color: var(--fn-blue);
+      background: rgba(0,212,255,0.08);
+    }
+
+    .locker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--fn-card);
+      border: 2px solid var(--fn-border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.15s, border-color 0.15s;
+      cursor: default;
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--fn-blue);
+    }
+
+    .item-card.legendary { border-color: #f5a623; }
+    .item-card.epic { border-color: #bf5af2; }
+    .item-card.rare { border-color: #3b9ded; }
+    .item-card.uncommon { border-color: #6db33f; }
+
+    .item-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+      background: #1a2035;
+    }
+
+    .item-img-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #1a2035, #0d1626);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .item-info {
+      padding: 8px 10px;
+    }
+
+    .item-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #eee;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-rarity {
+      font-size: 0.7rem;
+      color: #8899bb;
+      margin-top: 2px;
+    }
+
+    .item-price {
+      font-size: 0.8rem;
+      color: var(--fn-yellow);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .vbucks-icon { display: inline; vertical-align: middle; margin-right: 2px; }
+
+    /* ─── ERROR ─── */
+    .error-msg {
+      background: rgba(255,50,50,0.1);
+      border: 1px solid rgba(255,50,50,0.3);
+      color: #ff6b6b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+
+    /* ─── LOGOUT ─── */
+    #logout-btn { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Fortnite Account Value</h1>
+  <p>Log in with Epic Games to see your locker and total V-Bucks value</p>
+</header>
+
+<div class="container">
+
+  <!-- AUTH -->
+  <div id="auth-section">
+    <button class="fn-btn" id="login-btn" onclick="startAuth()">
+      🎮 Login with Epic Games
+    </button>
+    <button class="fn-btn secondary" id="logout-btn" onclick="logout()">Logout</button>
+    <div id="auth-steps" style="display:none">
+      <div class="code-box">
+        <p>Visit this URL and enter your code:</p>
+        <a id="auth-url" href="#" target="_blank" class="fn-btn" style="margin:12px auto;display:inline-flex">
+          Open Epic Login ↗
+        </a>
+        <div class="user-code" id="user-code">------</div>
+        <ul class="instructions">
+          <li><span class="step-label">1</span> Click "Open Epic Login" above</li>
+          <li><span class="step-label">2</span> Log in to your Epic account</li>
+          <li><span class="step-label">3</span> Enter the code shown above</li>
+          <li><span class="step-label">4</span> Come back here — we'll detect it automatically</li>
+        </ul>
+      </div>
+      <div class="spinner"></div>
+      <p class="status-msg" id="poll-status">Waiting for you to log in...</p>
+    </div>
+    <div id="error-area"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="summary">
+    <div class="summary-stat">
+      <div class="label">Total Items</div>
+      <div class="value" id="stat-items">0</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Total V-Bucks Value</div>
+      <div class="value" id="stat-vbucks">0</div>
+      <div class="sub">V-Bucks</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Estimated £ Value</div>
+      <div class="value" id="stat-gbp">£0</div>
+      <div class="sub">@ £0.08 per V-Buck</div>
+    </div>
+    <div class="summary-stat">
+      <div class="label">Estimated $ Value</div>
+      <div class="value" id="stat-usd">$0</div>
+      <div class="sub">@ $0.10 per V-Buck</div>
+    </div>
+  </div>
+
+  <!-- LOCKER -->
+  <div id="locker-section">
+    <div class="section-title">Your Locker</div>
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" onclick="filterLocker('all', this)">All</button>
+      <button class="filter-btn" onclick="filterLocker('AthenaCharacter', this)">Outfits</button>
+      <button class="filter-btn" onclick="filterLocker('AthenaPickaxe', this)">Pickaxes</button>
+      <button class="filter-btn" onclick="filterLocker('AthenaGlider', this)">Gliders</button>
+      <button class="filter-btn" onclick="filterLocker('AthenaDance', this)">Emotes</button>
+      <button class="filter-btn" onclick="filterLocker('AthenaBackpack', this)">Back Blings</button>
+    </div>
+    <div class="locker-grid" id="locker-grid"></div>
+  </div>
+
+</div>
+
+<script>
+  // ── Config: point this at your Railway backend URL in production ──
+  const API_BASE = window.location.origin; // same origin when served by Express
+
+  let allCosmetics = [];
+  let pollInterval = null;
+
+  // ── Start Epic device auth flow ──
+  async function startAuth() {
+    document.getElementById("login-btn").disabled = true;
+    document.getElementById("error-area").innerHTML = "";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/device-code`);
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || "Failed to get device code");
+
+      document.getElementById("auth-steps").style.display = "block";
+      document.getElementById("auth-url").href = data.verification_uri;
+      document.getElementById("user-code").textContent = data.user_code;
+
+      startPolling(data.device_code, data.interval);
+    } catch (e) {
+      showError(e.message);
+      document.getElementById("login-btn").disabled = false;
+    }
+  }
+
+  // ── Poll until user logs in ──
+  function startPolling(device_code, interval) {
+    document.getElementById("poll-status").textContent = "Waiting for you to log in...";
+
+    pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_code }),
+        });
+
+        const data = await res.json();
+
+        if (res.status === 200 && data.access_token) {
+          clearInterval(pollInterval);
+          document.getElementById("poll-status").textContent = "✅ Logged in! Fetching your locker...";
+          fetchLocker(data.access_token, data.account_id);
+          return;
+        }
+
+        if (data.errorCode === "errors.com.epicgames.not_found") {
+          clearInterval(pollInterval);
+          showError("Code expired. Please try again.");
+          resetAuth();
+          return;
+        }
+
+        // authorization_pending — keep waiting
+      } catch (e) {
+        clearInterval(pollInterval);
+        showError("Connection error: " + e.message);
+        resetAuth();
+      }
+    }, (interval || 5) * 1000);
+  }
+
+  // ── Fetch locker from Epic ──
+  async function fetchLocker(access_token, account_id) {
+    try {
+      const res = await fetch(`${API_BASE}/api/locker`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access_token, account_id }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to fetch locker");
+
+      const ids = data.locker.map(i => i.id);
+      fetchPrices(ids, data.locker);
+    } catch (e) {
+      showError(e.message);
+      resetAuth();
+    }
+  }
+
+  // ── Fetch cosmetic info + prices ──
+  async function fetchPrices(ids, lockerItems) {
+    document.getElementById("poll-status").textContent = `Fetching prices for ${ids.length} items...`;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/prices`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to fetch prices");
+
+      allCosmetics = data.cosmetics;
+      renderLocker(allCosmetics);
+      renderSummary(allCosmetics);
+
+      document.getElementById("auth-section").style.display = "none";
+      document.getElementById("logout-btn").style.display = "inline-flex";
+      document.getElementById("summary").classList.add("visible");
+      document.getElementById("locker-section").classList.add("visible");
+    } catch (e) {
+      showError(e.message);
+      resetAuth();
+    }
+  }
+
+  // ── Render locker grid ──
+  function renderLocker(cosmetics) {
+    const grid = document.getElementById("locker-grid");
+    grid.innerHTML = "";
+
+    if (!cosmetics.length) {
+      grid.innerHTML = "<p style='color:#8899bb'>No cosmetics found.</p>";
+      return;
+    }
+
+    for (const item of cosmetics) {
+      const rarity = item.rarity?.toLowerCase() || "common";
+      const price = item.price || 800;
+
+      const card = document.createElement("div");
+      card.className = `item-card ${rarity}`;
+      card.dataset.type = item.type || "";
+
+      card.innerHTML = `
+        ${item.image
+          ? `<img class="item-img" src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.outerHTML='<div class=item-img-placeholder>🎮</div>'">`
+          : `<div class="item-img-placeholder">🎮</div>`
+        }
+        <div class="item-info">
+          <div class="item-name">${item.name || item.id}</div>
+          <div class="item-rarity">${item.rarity || "Common"} · ${item.type || ""}</div>
+          <div class="item-price">⚡ ${price.toLocaleString()} V-Bucks</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+  }
+
+  // ── Filter locker ──
+  function filterLocker(type, btn) {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const filtered = type === "all" ? allCosmetics : allCosmetics.filter(c => c.type === type || c.id?.startsWith(type.toLowerCase().replace("athena","")));
+    renderLocker(filtered);
+  }
+
+  // ── Render summary ──
+  function renderSummary(cosmetics) {
+    const totalVbucks = cosmetics.reduce((sum, c) => sum + (c.price || 800), 0);
+    const totalGbp = (totalVbucks * 0.08).toFixed(2);
+    const totalUsd = (totalVbucks * 0.10).toFixed(2);
+
+    document.getElementById("stat-items").textContent = cosmetics.length.toLocaleString();
+    document.getElementById("stat-vbucks").textContent = totalVbucks.toLocaleString();
+    document.getElementById("stat-gbp").textContent = `£${Number(totalGbp).toLocaleString()}`;
+    document.getElementById("stat-usd").textContent = `$${Number(totalUsd).toLocaleString()}`;
+  }
+
+  // ── Helpers ──
+  function showError(msg) {
+    document.getElementById("error-area").innerHTML = `<div class="error-msg">❌ ${msg}</div>`;
+  }
+
+  function resetAuth() {
+    document.getElementById("login-btn").disabled = false;
+    document.getElementById("auth-steps").style.display = "none";
+    if (pollInterval) clearInterval(pollInterval);
+  }
+
+  function logout() {
+    allCosmetics = [];
+    document.getElementById("auth-section").style.display = "block";
+    document.getElementById("logout-btn").style.display = "none";
+    document.getElementById("summary").classList.remove("visible");
+    document.getElementById("locker-section").classList.remove("visible");
+    document.getElementById("locker-grid").innerHTML = "";
+    resetAuth();
+  }
+</script>
+</body>
+</html>
